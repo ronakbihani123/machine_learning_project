@@ -1,0 +1,688 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Analytics - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .date-filter {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .date-filter select {
+        padding: 0.5rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+    }
+
+    .metric-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--admin-primary), var(--admin-secondary));
+    }
+
+    .metric-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1.5rem;
+    }
+
+    .metric-icon-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+    }
+
+    .metric-icon-large.blue { background: rgba(37, 99, 235, 0.1); color: #2563eb; }
+    .metric-icon-large.green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .metric-icon-large.orange { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+    .metric-icon-large.red { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .metric-icon-large.purple { background: rgba(124, 58, 237, 0.1); color: #7c3aed; }
+
+    .trend-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .trend-up { background: #d1fae5; color: #065f46; }
+    .trend-down { background: #fee2e2; color: #991b1b; }
+
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-label {
+        color: #64748b;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .metric-change {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    .chart-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .chart-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .chart-controls {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chart-btn {
+        padding: 0.5rem 1rem;
+        border: 2px solid #e2e8f0;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #64748b;
+        transition: all 0.3s;
+    }
+
+    .chart-btn.active {
+        border-color: var(--admin-primary);
+        background: var(--admin-primary);
+        color: white;
+    }
+
+    .chart-btn:hover:not(.active) {
+        border-color: var(--admin-primary);
+        color: var(--admin-primary);
+    }
+
+    .insight-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    }
+
+    .insight-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .insight-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .insight-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .insight-item {
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        margin-bottom: 0.75rem;
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+    }
+
+    .insight-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .insight-bullet {
+        width: 8px;
+        height: 8px;
+        background: white;
+        border-radius: 50%;
+        margin-top: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .top-diseases {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .disease-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: #f8fafc;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+
+    .disease-item:hover {
+        background: #f1f5f9;
+        transform: translateX(5px);
+    }
+
+    .disease-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .disease-icon.diabetes { background: rgba(37, 99, 235, 0.1); color: #2563eb; }
+    .disease-icon.heart { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .disease-icon.kidney { background: rgba(124, 58, 237, 0.1); color: #7c3aed; }
+    .disease-icon.liver { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+
+    .disease-info {
+        flex: 1;
+    }
+
+    .disease-name {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .disease-count {
+        font-size: 0.875rem;
+        color: #64748b;
+    }
+
+    .disease-percentage {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--admin-primary);
+    }
+
+    .progress-bar-custom {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--admin-primary), var(--admin-secondary));
+        border-radius: 4px;
+        transition: width 1s ease-out;
+    }
+
+    .export-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+
+    .export-btn {
+        padding: 0.875rem 2rem;
+        margin: 0.5rem;
+        border: 2px solid #e2e8f0;
+        background: white;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .export-btn:hover {
+        border-color: var(--admin-primary);
+        background: var(--admin-primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard">Admin</a></li>
+            <li class="breadcrumb-item active">Analytics</li>
+        </ol>
+    </nav>
+    <h1 class="page-title">Analytics & Insights</h1>
+    <p class="page-subtitle">Comprehensive analysis of health predictions and user behavior</p>
+</div>
+
+<!-- Date Filter -->
+<div class="analytics-header">
+    <div class="date-filter">
+        <label class="fw-bold">Time Period:</label>
+        <select id="periodFilter">
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="month" selected>This Month</option>
+            <option value="quarter">This Quarter</option>
+            <option value="year">This Year</option>
+            <option value="custom">Custom Range</option>
+        </select>
+        <button class="btn btn-primary btn-sm">
+            <i class="fas fa-sync"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-value">8,742</div>
+                    <div class="metric-label">Total Predictions</div>
+                </div>
+                <div class="metric-icon-large blue">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+            </div>
+            <div class="trend-badge trend-up">
+                <i class="fas fa-arrow-up"></i> 12.5%
+            </div>
+            <div class="metric-change">vs last month</div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-value">94.2%</div>
+                    <div class="metric-label">Accuracy Rate</div>
+                </div>
+                <div class="metric-icon-large green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+            <div class="trend-badge trend-up">
+                <i class="fas fa-arrow-up"></i> 2.1%
+            </div>
+            <div class="metric-change">vs last month</div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-value">342</div>
+                    <div class="metric-label">High Risk Cases</div>
+                </div>
+                <div class="metric-icon-large red">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            <div class="trend-badge trend-down">
+                <i class="fas fa-arrow-down"></i> 3.8%
+            </div>
+            <div class="metric-change">vs last month</div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-value">3.6</div>
+                    <div class="metric-label">Avg. Predictions/User</div>
+                </div>
+                <div class="metric-icon-large purple">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+            <div class="trend-badge trend-up">
+                <i class="fas fa-arrow-up"></i> 8.3%
+            </div>
+            <div class="metric-change">vs last month</div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Insights -->
+<div class="insight-card">
+    <div class="insight-header">
+        <div class="insight-icon">
+            <i class="fas fa-lightbulb"></i>
+        </div>
+        <div>
+            <h4 class="mb-0">Key Insights</h4>
+            <p class="mb-0 opacity-75">AI-powered analytics summary</p>
+        </div>
+    </div>
+    <ul class="insight-list">
+        <li class="insight-item">
+            <div class="insight-bullet"></div>
+            <div>
+                <strong>Peak Usage Time:</strong> Most predictions are performed between 2 PM - 5 PM, accounting for 35% of daily activity.
+            </div>
+        </li>
+        <li class="insight-item">
+            <div class="insight-bullet"></div>
+            <div>
+                <strong>User Retention:</strong> 78% of users return for follow-up predictions within 30 days, indicating strong engagement.
+            </div>
+        </li>
+        <li class="insight-item">
+            <div class="insight-bullet"></div>
+            <div>
+                <strong>Risk Distribution:</strong> 72% low risk, 21% medium risk, 7% high risk - consistent with healthy population trends.
+            </div>
+        </li>
+    </ul>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">Prediction Trends</h5>
+                <div class="chart-controls">
+                    <button class="chart-btn active">Daily</button>
+                    <button class="chart-btn">Weekly</button>
+                    <button class="chart-btn">Monthly</button>
+                </div>
+            </div>
+            <canvas id="trendsChart" height="80"></canvas>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="top-diseases">
+            <h5 class="chart-title mb-4">Top Analyzed Diseases</h5>
+            
+            <div class="disease-item">
+                <div class="disease-icon diabetes">
+                    <i class="fas fa-droplet"></i>
+                </div>
+                <div class="disease-info">
+                    <div class="disease-name">Diabetes</div>
+                    <div class="disease-count">3,124 predictions</div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" style="width: 36%"></div>
+                    </div>
+                </div>
+                <div class="disease-percentage">36%</div>
+            </div>
+
+            <div class="disease-item">
+                <div class="disease-icon heart">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="disease-info">
+                    <div class="disease-name">Heart Disease</div>
+                    <div class="disease-count">2,621 predictions</div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" style="width: 30%"></div>
+                    </div>
+                </div>
+                <div class="disease-percentage">30%</div>
+            </div>
+
+            <div class="disease-item">
+                <div class="disease-icon kidney">
+                    <i class="fas fa-lungs"></i>
+                </div>
+                <div class="disease-info">
+                    <div class="disease-name">Kidney Disease</div>
+                    <div class="disease-count">1,748 predictions</div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" style="width: 20%"></div>
+                    </div>
+                </div>
+                <div class="disease-percentage">20%</div>
+            </div>
+
+            <div class="disease-item">
+                <div class="disease-icon liver">
+                    <i class="fas fa-disease"></i>
+                </div>
+                <div class="disease-info">
+                    <div class="disease-name">Liver Disease</div>
+                    <div class="disease-count">1,249 predictions</div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill" style="width: 14%"></div>
+                    </div>
+                </div>
+                <div class="disease-percentage">14%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- More Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-4">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">Risk Distribution</h5>
+            </div>
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">User Growth</h5>
+            </div>
+            <canvas id="userGrowthChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">Age Distribution</h5>
+            </div>
+            <canvas id="ageChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Export Section -->
+<div class="export-section">
+    <h5 class="mb-4">Export Analytics Report</h5>
+    <p class="text-muted mb-4">Download comprehensive analytics data in your preferred format</p>
+    <div>
+        <button class="export-btn">
+            <i class="fas fa-file-pdf"></i> Export as PDF
+        </button>
+        <button class="export-btn">
+            <i class="fas fa-file-excel"></i> Export as Excel
+        </button>
+        <button class="export-btn">
+            <i class="fas fa-file-csv"></i> Export as CSV
+        </button>
+        <button class="export-btn">
+            <i class="fas fa-file-code"></i> Export as JSON
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Trends Chart
+    const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+    new Chart(trendsCtx, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Predictions',
+                data: [1856, 2134, 2089, 2663],
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Risk Distribution Chart
+    const riskCtx = document.getElementById('riskChart').getContext('2d');
+    new Chart(riskCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+            datasets: [{
+                data: [72, 21, 7],
+                backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // User Growth Chart
+    const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+    new Chart(userGrowthCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+            datasets: [{
+                label: 'New Users',
+                data: [285, 342, 398, 456],
+                backgroundColor: '#2563eb'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Age Distribution Chart
+    const ageCtx = document.getElementById('ageChart').getContext('2d');
+    new Chart(ageCtx, {
+        type: 'polarArea',
+        data: {
+            labels: ['18-25', '26-35', '36-45', '46-55', '56+'],
+            datasets: [{
+                data: [15, 28, 32, 18, 7],
+                backgroundColor: [
+                    'rgba(37, 99, 235, 0.7)',
+                    'rgba(16, 185, 129, 0.7)',
+                    'rgba(245, 158, 11, 0.7)',
+                    'rgba(239, 68, 68, 0.7)',
+                    'rgba(124, 58, 237, 0.7)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+{% endblock %}

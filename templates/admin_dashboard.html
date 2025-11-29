@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Health Risk Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #48c6ef 0%, #6f86d6 100%);
+            --danger-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --warning-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
+            33% { transform: translateY(-100px) translateX(100px) rotate(120deg); }
+            66% { transform: translateY(-50px) translateX(-100px) rotate(240deg); }
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.3s;
+        }
+
+        .brand-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            animation: rotate 3s ease-in-out infinite;
+        }
+
+        @keyframes rotate {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-link-custom {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link-custom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.3s;
+        }
+
+        .nav-link-custom:hover::before {
+            left: 0;
+        }
+
+        .nav-link-custom:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-link-custom.active {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .user-menu {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-menu:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            animation: slideInLeft 0.8s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            animation: slideInLeft 0.8s ease 0.2s backwards;
+        }
+
+        /* Stats Cards with Enhanced Animations */
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            animation: fadeInScale 0.6s ease backwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card.primary::before { background: var(--primary-gradient); }
+        .stat-card.success::before { background: var(--success-gradient); }
+        .stat-card.danger::before { background: var(--danger-gradient); }
+        .stat-card.warning::before { background: var(--warning-gradient); }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02) rotateY(5deg);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card:hover::before {
+            opacity: 0.15;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.4s;
+        }
+
+        .stat-icon.primary { background: var(--primary-gradient); color: white; }
+        .stat-icon.success { background: var(--success-gradient); color: white; }
+        .stat-icon.danger { background: var(--danger-gradient); color: white; }
+        .stat-icon.warning { background: var(--warning-gradient); color: white; }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover .stat-value {
+            transform: scale(1.1);
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-trend {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-trend.up { color: #10b981; }
+        .stat-trend.down { color: #ef4444; }
+
+        .stat-trend i {
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Chart Card */
+        .chart-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            height: 100%;
+            animation: fadeInUp 0.8s ease 0.5s backwards;
+            transition: transform 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* Activity Card */
+        .activity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            animation: fadeInUp 0.8s ease 0.6s backwards;
+        }
+
+        .activity-item {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-left: 4px solid;
+            transition: all 0.3s;
+            cursor: pointer;
+            animation: slideInRight 0.5s ease backwards;
+        }
+
+        .activity-item:nth-child(1) { animation-delay: 0.1s; }
+        .activity-item:nth-child(2) { animation-delay: 0.2s; }
+        .activity-item:nth-child(3) { animation-delay: 0.3s; }
+        .activity-item:nth-child(4) { animation-delay: 0.4s; }
+        .activity-item:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .activity-item.user-activity { border-left-color: #667eea; }
+        .activity-item.prediction-activity { border-left-color: #10b981; }
+        .activity-item.alert-activity { border-left-color: #ef4444; }
+
+        .activity-item:hover {
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: transform 0.3s;
+        }
+
+        .activity-item:hover .activity-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .activity-icon.user { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .activity-icon.prediction { background: linear-gradient(135deg, #48c6ef 0%, #6f86d6 100%); color: white; }
+        .activity-icon.alert { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+
+        .activity-content h6 {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-content p {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-time {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Quick Actions */
+        .quick-action {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            animation: fadeInScale 0.6s ease backwards;
+        }
+
+        .quick-action:nth-child(1) { animation-delay: 0.2s; }
+        .quick-action:nth-child(2) { animation-delay: 0.3s; }
+        .quick-action:nth-child(3) { animation-delay: 0.4s; }
+        .quick-action:nth-child(4) { animation-delay: 0.5s; }
+
+        .quick-action:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .quick-action:hover .quick-action-icon {
+            transform: scale(1.2) rotate(360deg);
+        }
+
+        .quick-action-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: transform 0.6s;
+        }
+
+        .quick-action h6 {
+            color: #1e293b;
+            font-weight: 700;
+            margin: 0;
+            transition: color 0.3s;
+        }
+
+        .quick-action:hover h6 {
+            color: #667eea;
+        }
+
+        /* Table Styles */
+        .table-modern tbody tr {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s;
+            animation: fadeIn 0.5s ease backwards;
+        }
+
+        .table-modern tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        .table-modern tbody tr:nth-child(2) { animation-delay: 0.2s; }
+        .table-modern tbody tr:nth-child(3) { animation-delay: 0.3s; }
+        .table-modern tbody tr:nth-child(4) { animation-delay: 0.4s; }
+        .table-modern tbody tr:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .table-modern tbody tr:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Pulse Animation for Live Updates */
+        .live-indicator {
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Particles Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="/admin/dashboard" class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <span>Admin Panel</span>
+                </a>
+
+                <div class="nav-links d-none d-lg-flex">
+                    <a href="/admin/dashboard" class="nav-link-custom active">
+                        <i class="fas fa-chart-line me-2"></i>Dashboard
+                    </a>
+                    <a href="/admin/users" class="nav-link-custom">
+                        <i class="fas fa-users me-2"></i>Users
+                    </a>
+                    <a href="/admin/predictions" class="nav-link-custom">
+                        <i class="fas fa-stethoscope me-2"></i>Predictions
+                    </a>
+                    <a href="/admin/statistics" class="nav-link-custom">
+                        <i class="fas fa-chart-bar me-2"></i>Statistics
+                    </a>
+                </div>
+
+                <div class="dropdown">
+                    <button class="user-menu dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-2"></i>Admin
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>User Dashboard</a></li>
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user me-2"></i>Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <!-- Page Header -->
+            <div class="glass-container mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-chart-line me-3"></i>Dashboard Overview
+                </h1>
+                <p class="page-subtitle">
+                    <span class="live-indicator"></span>
+                    Live dashboard - Updates every 30 seconds
+                </p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card primary">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" data-target="1247">0</div>
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12.5% increase</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card success">
+                        <div class="stat-icon success">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <div class="stat-value" data-target="3856">0</div>
+                        <div class="stat-label">Total Predictions</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8.2% increase</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card danger">
+                        <div class="stat-icon danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-value" data-target="342">0</div>
+                        <div class="stat-label">High Risk Cases</div>
+                        <div class="stat-trend down">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>3.1% decrease</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card warning">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="stat-value" data-target="3514">0</div>
+                        <div class="stat-label">Low Risk Cases</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>5.4% increase</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-8">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5 class="chart-title">
+                                <i class="fas fa-chart-area me-2" style="color: #667eea;"></i>
+                                Predictions Trend
+                            </h5>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary active" onclick="updateChartPeriod('week')">Week</button>
+                                <button class="btn btn-outline-primary" onclick="updateChartPeriod('month')">Month</button>
+                                <button class="btn btn-outline-primary" onclick="updateChartPeriod('year')">Year</button>
+                            </div>
+                        </div>
+                        <canvas id="predictionsChart" height="80"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5 class="chart-title">
+                                <i class="fas fa-chart-pie me-2" style="color: #10b981;"></i>
+                                Disease Distribution
+                            </h5>
+                        </div>
+                        <canvas id="diseaseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <h4 class="text-white fw-bold mb-3" style="animation: fadeInUp 0.8s ease;">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h4>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <a href="/admin/users" class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h6>Manage Users</h6>
+                    </a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <a href="/admin/predictions" class="quick-action">
+                        <div class="quick-action-icon" style="background: var(--success-gradient);">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <h6>View Predictions</h6>
+                    </a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <a href="/admin/statistics" class="quick-action">
+                        <div class="quick-action-icon" style="background: var(--warning-gradient);">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h6>Analytics</h6>
+                    </a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <a href="/dashboard" class="quick-action">
+                        <div class="quick-action-icon" style="background: var(--danger-gradient);">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h6>User Dashboard</h6>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Activity and Users -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-6">
+                    <div class="activity-card">
+                        <h5 class="chart-title mb-4">
+                            <i class="fas fa-clock me-2" style="color: #667eea;"></i>
+                            Recent Activity
+                        </h5>
+
+                        <div class="activity-item prediction-activity">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="activity-icon prediction">
+                                    <i class="fas fa-stethoscope"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6>New Prediction: Diabetes</h6>
+                                    <p>John Doe - Low Risk (23.5%)</p>
+                                    <span class="activity-time">
+                                        <i class="far fa-clock me-1"></i>2 minutes ago
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-item alert-activity">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="activity-icon alert">
+                                    <i class="fas fa-stethoscope"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6>New Prediction: Heart Disease</h6>
+                                    <p>Jane Smith - High Risk (78.2%)</p>
+                                    <span class="activity-time">
+                                        <i

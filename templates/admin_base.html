@@ -1,0 +1,518 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, var(--admin-primary), var(--admin-secondary));
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon.primary { background: rgba(37, 99, 235, 0.1); color: #2563eb; }
+    .stat-icon.success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .stat-icon.warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+    .stat-icon.danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-change {
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .stat-change.positive { color: #10b981; }
+    .stat-change.negative { color: #ef4444; }
+
+    .chart-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .activity-item {
+        padding: 1rem;
+        border-left: 3px solid #e2e8f0;
+        margin-bottom: 1rem;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+
+    .activity-item:hover {
+        border-left-color: var(--admin-primary);
+        background: #f8fafc;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .activity-icon.user { background: rgba(37, 99, 235, 0.1); color: #2563eb; }
+    .activity-icon.prediction { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .activity-icon.alert { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+    .quick-action {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.3s;
+        cursor: pointer;
+        border: 2px solid #e2e8f0;
+    }
+
+    .quick-action:hover {
+        border-color: var(--admin-primary);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .quick-action-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .table-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-custom {
+        margin-bottom: 0;
+    }
+
+    .table-custom thead {
+        background: #f8fafc;
+    }
+
+    .table-custom th {
+        font-weight: 600;
+        color: #475569;
+        border: none;
+        padding: 1rem;
+    }
+
+    .table-custom td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-color: #f1f5f9;
+    }
+
+    .status-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .status-active { background: #d1fae5; color: #065f46; }
+    .status-pending { background: #fed7aa; color: #92400e; }
+    .status-inactive { background: #fee2e2; color: #991b1b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard">Admin</a></li>
+            <li class="breadcrumb-item active">Dashboard</li>
+        </ol>
+    </nav>
+    <h1 class="page-title">Dashboard Overview</h1>
+    <p class="page-subtitle">Welcome back, Administrator! Here's what's happening today.</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">2,453</div>
+            <div class="stat-label">Total Users</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 12.5% from last month
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="fas fa-stethoscope"></i>
+            </div>
+            <div class="stat-value">8,742</div>
+            <div class="stat-label">Total Predictions</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 8.2% from last month
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-value">342</div>
+            <div class="stat-label">High Risk Cases</div>
+            <div class="stat-change negative">
+                <i class="fas fa-arrow-down"></i> 3.1% from last month
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon danger">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="stat-value">156</div>
+            <div class="stat-label">New Users Today</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 5.4% from yesterday
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">Predictions Overview</h5>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary active">Week</button>
+                    <button class="btn btn-outline-primary">Month</button>
+                    <button class="btn btn-outline-primary">Year</button>
+                </div>
+            </div>
+            <canvas id="predictionsChart" height="80"></canvas>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">Disease Distribution</h5>
+            </div>
+            <canvas id="diseaseChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <h5 class="mb-3 fw-bold">Quick Actions</h5>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="quick-action" onclick="window.location.href='/admin/users/add'">
+            <div class="quick-action-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h6 class="mb-0">Add New User</h6>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="quick-action" onclick="window.location.href='/admin/reports/generate'">
+            <div class="quick-action-icon">
+                <i class="fas fa-file-export"></i>
+            </div>
+            <h6 class="mb-0">Generate Report</h6>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="quick-action" onclick="window.location.href='/admin/notifications/send'">
+            <div class="quick-action-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <h6 class="mb-0">Send Notification</h6>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="quick-action" onclick="window.location.href='/admin/settings'">
+            <div class="quick-action-icon">
+                <i class="fas fa-cog"></i>
+            </div>
+            <h6 class="mb-0">System Settings</h6>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity and Latest Users -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-6">
+        <div class="chart-card">
+            <h5 class="chart-title mb-4">Recent Activity</h5>
+            
+            <div class="activity-item">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="activity-icon user">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">New user registered</h6>
+                        <p class="text-muted small mb-0">John Doe created an account</p>
+                        <small class="text-muted">2 minutes ago</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="activity-icon prediction">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">New prediction completed</h6>
+                        <p class="text-muted small mb-0">Heart disease risk analysis</p>
+                        <small class="text-muted">15 minutes ago</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="activity-icon alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">High risk case detected</h6>
+                        <p class="text-muted small mb-0">Diabetes prediction: 85% risk</p>
+                        <small class="text-muted">1 hour ago</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="activity-icon user">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Multiple registrations</h6>
+                        <p class="text-muted small mb-0">15 new users joined today</p>
+                        <small class="text-muted">3 hours ago</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="chart-title mb-4">Latest Users</h5>
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="admin-avatar" style="width: 32px; height: 32px; font-size: 0.875rem;">
+                                        JD
+                                    </div>
+                                    John Doe
+                                </div>
+                            </td>
+                            <td>john@example.com</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>Today</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="admin-avatar" style="width: 32px; height: 32px; font-size: 0.875rem;">
+                                        JS
+                                    </div>
+                                    Jane Smith
+                                </div>
+                            </td>
+                            <td>jane@example.com</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>Yesterday</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="admin-avatar" style="width: 32px; height: 32px; font-size: 0.875rem;">
+                                        MJ
+                                    </div>
+                                    Mike Johnson
+                                </div>
+                            </td>
+                            <td>mike@example.com</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>2 days ago</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="admin-avatar" style="width: 32px; height: 32px; font-size: 0.875rem;">
+                                        SB
+                                    </div>
+                                    Sarah Brown
+                                </div>
+                            </td>
+                            <td>sarah@example.com</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>3 days ago</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Predictions Chart
+    const predictionsCtx = document.getElementById('predictionsChart').getContext('2d');
+    new Chart(predictionsCtx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Predictions',
+                data: [120, 145, 132, 168, 152, 189, 175],
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Disease Distribution Chart
+    const diseaseCtx = document.getElementById('diseaseChart').getContext('2d');
+    new Chart(diseaseCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Diabetes', 'Heart Disease', 'Kidney', 'Liver'],
+            datasets: [{
+                data: [35, 30, 20, 15],
+                backgroundColor: [
+                    '#2563eb',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

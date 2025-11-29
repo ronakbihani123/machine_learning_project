@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; text-align: center; border-radius: 10px 10px 0 0; }
+        .content { background: white; padding: 25px; border-radius: 0 0 10px 10px; }
+        .button { display: inline-block; padding: 12px 25px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; }
+        .footer { text-align: center; color: #666; font-size: 12px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Email Verification</h2>
+        </div>
+        <div class="content">
+            <h3>Hello {{ name }},</h3>
+            <p>Thank you for registering with the Multi-Disease Prediction System.</p>
+            <p>Please verify your email by clicking the button below:</p>
+            <center><a href="{{ verification_link }}" class="button">Verify Email</a></center>
+            <p>If you did not create this account, please ignore this email.</p>
+            <hr>
+            <p>Best regards,<br>Multi-Disease Prediction System Team</p>
+        </div>
+        <div class="footer">
+            © 2025 Multi-Disease Prediction System
+        </div>
+    </div>
+</body>
+</html>

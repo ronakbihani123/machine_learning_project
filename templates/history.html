@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History - Health Risk Analyzer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .history-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+    }
+
+    .history-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    }
+
+    .filter-bar {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .history-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+
+    .history-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .disease-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .badge-diabetes { background: #dbeafe; color: #1e40af; }
+    .badge-heart { background: #fce7f3; color: #9f1239; }
+    .badge-kidney { background: #e0e7ff; color: #4338ca; }
+    .badge-liver { background: #fef3c7; color: #92400e; }
+
+    .risk-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .risk-low { background: #d1fae5; color: #065f46; }
+    .risk-medium { background: #fed7aa; color: #92400e; }
+    .risk-high { background: #fecaca; color: #991b1b; }
+
+    .timeline-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary-color);
+        color: white;
+        font-size: 1rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 16px;
+    }
+
+    .empty-icon {
+        width: 100px;
+        height: 100px;
+        background: #f1f5f9;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 3rem;
+        color: #94a3b8;
+    }
+
+    .history-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .stat-item {
+        background: #f8fafc;
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .chart-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-top: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="history-container">
+    <div class="history-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="fas fa-clock-rotate-left"></i> Prediction History
+                </h2>
+                <p class="text-muted mb-0">Track your health assessments over time</p>
+            </div>
+            <a href="/prediction" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Assessment
+            </a>
+        </div>
+
+        <div class="history-stats">
+            <div class="stat-item">
+                <div class="stat-value">24</div>
+                <div class="stat-label">Total Assessments</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">18</div>
+                <div class="stat-label">Low Risk</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Medium Risk</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">2</div>
+                <div class="stat-label">High Risk</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Filter by Disease</label>
+                <select class="form-select" id="diseaseFilter">
+                    <option value="">All Diseases</option>
+                    <option value="diabetes">Diabetes</option>
+                    <option value="heart">Heart Disease</option>
+                    <option value="kidney">Kidney Disease</option>
+                    <option value="liver">Liver Disease</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Filter by Risk Level</label>
+                <select class="form-select" id="riskFilter">
+                    <option value="">All Risk Levels</option>
+                    <option value="low">Low Risk</option>
+                    <option value="medium">Medium Risk</option>
+                    <option value="high">High Risk</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Sort by</label>
+                <select class="form-select" id="sortOrder">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="risk">Risk Level</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Items -->
+    <div class="history-card" onclick="window.location.href='/predictions/1'">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="timeline-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+            </div>
+            <div class="col">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="disease-badge badge-heart">
+                        <i class="fas fa-heart"></i> Heart Disease
+                    </span>
+                    <span class="risk-badge risk-low">Low Risk - 15%</span>
+                </div>
+                <p class="text-muted mb-1">
+                    <i class="fas fa-calendar"></i> November 7, 2025 at 10:30 AM
+                </p>
+                <div class="small text-muted">
+                    <span><i class="fas fa-heart-pulse"></i> BP: 120/80</span> • 
+                    <span><i class="fas fa-droplet"></i> Glucose: 95</span> • 
+                    <span><i class="fas fa-weight"></i> BMI: 24.5</span>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye"></i> View Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-card" onclick="window.location.href='/predictions/2'">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="timeline-icon">
+                    <i class="fas fa-droplet"></i>
+                </div>
+            </div>
+            <div class="col">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="disease-badge badge-diabetes">
+                        <i class="fas fa-droplet"></i> Diabetes
+                    </span>
+                    <span class="risk-badge risk-low">Low Risk - 12%</span>
+                </div>
+                <p class="text-muted mb-1">
+                    <i class="fas fa-calendar"></i> November 2, 2025 at 2:15 PM
+                </p>
+                <div class="small text-muted">
+                    <span><i class="fas fa-heart-pulse"></i> BP: 118/78</span> • 
+                    <span><i class="fas fa-droplet"></i> Glucose: 92</span> • 
+                    <span><i class="fas fa-weight"></i> BMI: 24.2</span>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye"></i> View Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-card" onclick="window.location.href='/predictions/3'">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="timeline-icon">
+                    <i class="fas fa-lungs"></i>
+                </div>
+            </div>
+            <div class="col">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="disease-badge badge-kidney">
+                        <i class="fas fa-lungs"></i> Kidney Disease
+                    </span>
+                    <span class="risk-badge risk-medium">Medium Risk - 45%</span>
+                </div>
+                <p class="text-muted mb-1">
+                    <i class="fas fa-calendar"></i> October 28, 2025 at 9:00 AM
+                </p>
+                <div class="small text-muted">
+                    <span><i class="fas fa-heart-pulse"></i> BP: 135/85</span> • 
+                    <span><i class="fas fa-vial"></i> Creatinine: 1.5</span> • 
+                    <span><i class="fas fa-weight"></i> BMI: 26.8</span>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye"></i> View Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-card" onclick="window.location.href='/predictions/4'">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="timeline-icon">
+                    <i class="fas fa-disease"></i>
+                </div>
+            </div>
+            <div class="col">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="disease-badge badge-liver">
+                        <i class="fas fa-disease"></i> Liver Disease
+                    </span>
+                    <span class="risk-badge risk-low">Low Risk - 18%</span>
+                </div>
+                <p class="text-muted mb-1">
+                    <i class="fas fa-calendar"></i> October 20, 2025 at 4:45 PM
+                </p>
+                <div class="small text-muted">
+                    <span><i class="fas fa-vial"></i> ALT: 28</span> • 
+                    <span><i class="fas fa-vial"></i> AST: 32</span> • 
+                    <span><i class="fas fa-weight"></i> BMI: 25.1</span>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye"></i> View Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="chart-container">
+        <h4 class="mb-4"><i class="fas fa-chart-line"></i> Risk Score Trends</h4>
+        <canvas id="trendChart"></canvas>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item disabled">
+                <a class="page-link" href="#" tabindex="-1">Previous</a>
+            </li>
+            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            <li class="page-item">
+                <a class="page-link" href="#">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<!-- Empty State (hidden by default, show when no results) -->
+<!-- <div class="history-container">
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-folder-open"></i>
+        </div>
+        <h3>No Predictions Yet</h3>
+        <p class="text-muted">Start your first health assessment to see results here</p>
+        <a href="/prediction" class="btn btn-primary mt-3">
+            <i class="fas fa-plus"></i> Start First Assessment
+        </a>
+    </div>
+</div> -->
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Trend Chart
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Oct 20', 'Oct 28', 'Nov 2', 'Nov 7'],
+            datasets: [{
+                label: 'Risk Score (%)',
+                data: [18, 45, 12, 15],
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Risk: ' + context.parsed.y + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Filter functionality
+    document.getElementById('diseaseFilter').addEventListener('change', applyFilters);
+    document.getElementById('riskFilter').addEventListener('change', applyFilters);
+    document.getElementById('sortOrder').addEventListener('change', applyFilters);
+
+    function applyFilters() {
+        // Add your filter logic here
+        console.log('Filters applied');
+    }
+</script>
+{% endblock %}

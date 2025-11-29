@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Results - Health Risk Analyzer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-container {
+        max-width: 900px;
+        margin: 2rem auto;
+    }
+
+    .result-card {
+        background: white;
+        padding: 3rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .result-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .risk-indicator {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        font-size: 3rem;
+        position: relative;
+        animation: scaleIn 0.5s ease-out;
+    }
+
+    @keyframes scaleIn {
+        from { transform: scale(0); }
+        to { transform: scale(1); }
+    }
+
+    .risk-low {
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+    }
+
+    .risk-medium {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: white;
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+    }
+
+    .risk-high {
+        background: linear-gradient(135deg, #ef4444, #f87171);
+        color: white;
+        box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+    }
+
+    .risk-percentage {
+        font-size: 2rem;
+        font-weight: 800;
+        display: block;
+        margin-top: 0.5rem;
+    }
+
+    .result-title {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .result-subtitle {
+        color: #64748b;
+        font-size: 1.1rem;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .detail-item {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .detail-item:hover {
+        transform: translateY(-5px);
+        background: #f1f5f9;
+    }
+
+    .detail-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: white;
+        font-size: 1.3rem;
+    }
+
+    .detail-label {
+        color: #64748b;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .detail-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .recommendation-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-top: 2rem;
+    }
+
+    .recommendation-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .recommendation-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .progress-ring {
+        transform: rotate(-90deg);
+    }
+
+    .progress-ring-circle {
+        transition: stroke-dashoffset 0.5s ease-out;
+    }
+
+    .metric-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 0.25rem;
+    }
+
+    .badge-normal { background: #d1fae5; color: #065f46; }
+    .badge-warning { background: #fed7aa; color: #92400e; }
+    .badge-critical { background: #fecaca; color: #991b1b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-card">
+        <div class="result-header">
+            <div class="risk-indicator risk-low">
+                <i class="fas fa-check-circle"></i>
+                <span class="risk-percentage">15%</span>
+            </div>
+            <h1 class="result-title">Low Risk Detected</h1>
+            <p class="result-subtitle">Your health parameters indicate a low risk for the analyzed condition</p>
+            <p class="text-muted"><i class="fas fa-calendar"></i> Analyzed on: {{ now.strftime('%B %d, %Y at %I:%M %p') if now else 'Today' }}</p>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="detail-label">Risk Score</div>
+                <div class="detail-value">15%</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="detail-label">Confidence</div>
+                <div class="detail-value">94%</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="detail-label">Health Score</div>
+                <div class="detail-value">85/100</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="detail-label">Status</div>
+                <div class="detail-value">Good</div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h5 class="mb-3">Your Vital Signs</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="metric-badge badge-normal">
+                    <i class="fas fa-heart"></i> Blood Pressure: 120/80 mmHg
+                </span>
+                <span class="metric-badge badge-normal">
+                    <i class="fas fa-droplet"></i> Glucose: 95 mg/dL
+                </span>
+                <span class="metric-badge badge-warning">
+                    <i class="fas fa-weight"></i> BMI: 26.5
+                </span>
+                <span class="metric-badge badge-normal">
+                    <i class="fas fa-vial"></i> Cholesterol: 180 mg/dL
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="recommendation-card">
+        <h3 class="mb-4">
+            <i class="fas fa-lightbulb"></i> Personalized Recommendations
+        </h3>
+        
+        <div class="recommendation-item">
+            <h5><i class="fas fa-apple-alt"></i> Nutrition</h5>
+            <p class="mb-0">Maintain a balanced diet rich in fruits, vegetables, and whole grains. Limit processed foods and sugar intake.</p>
+        </div>
+
+        <div class="recommendation-item">
+            <h5><i class="fas fa-running"></i> Exercise</h5>
+            <p class="mb-0">Continue regular physical activity. Aim for 150 minutes of moderate aerobic exercise per week.</p>
+        </div>
+
+        <div class="recommendation-item">
+            <h5><i class="fas fa-bed"></i> Lifestyle</h5>
+            <p class="mb-0">Ensure 7-8 hours of quality sleep. Manage stress through relaxation techniques or meditation.</p>
+        </div>
+
+        <div class="recommendation-item">
+            <h5><i class="fas fa-user-doctor"></i> Medical</h5>
+            <p class="mb-0">Schedule regular check-ups every 6 months. Monitor your blood pressure and glucose levels monthly.</p>
+        </div>
+    </div>
+
+    <div class="result-card">
+        <h4 class="mb-4"><i class="fas fa-info-circle"></i> Understanding Your Results</h4>
+        <div class="alert alert-info">
+            <strong>Note:</strong> This assessment is based on the information you provided and uses AI-powered analysis. 
+            It is not a substitute for professional medical advice. Please consult with a healthcare provider for proper 
+            diagnosis and treatment recommendations.
+        </div>
+
+        <div class="action-buttons">
+            <a href="/prediction" class="btn btn-primary">
+                <i class="fas fa-redo"></i> New Assessment
+            </a>
+            <a href="/history" class="btn btn-outline-primary">
+                <i class="fas fa-history"></i> View History
+            </a>
+            <button class="btn btn-outline-primary" onclick="window.print()">
+                <i class="fas fa-download"></i> Download Report
+            </button>
+            <a href="/dashboard" class="btn btn-outline-primary">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animate the risk percentage on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const percentage = document.querySelector('.risk-percentage');
+        let current = 0;
+        const target = parseInt(percentage.textContent);
+        const duration = 1000;
+        const increment = target / (duration / 16);
+
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            percentage.textContent = Math.round(current) + '%';
+        }, 16);
+    });
+</script>
+{% endblock %}
